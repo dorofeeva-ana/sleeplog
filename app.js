@@ -48,3 +48,17 @@ class SleepRecord {
     return this.getError() === null;
   }
 }
+
+
+// Клас SleepCalculator: розрахунки показників сну (вимоги SLF_03, SLF_04).
+class SleepCalculator {
+  // Тривалість сну в годинах з урахуванням переходу через північ.
+  // Якщо час вказано неправильно, повертає null.
+  static duration(record) {
+    const bed = SleepRecord.toMinutes(record.bedtime);
+    const wake = SleepRecord.toMinutes(record.wakeTime);
+    if (bed === null || wake === null) return null;
+    const minutes = (wake - bed + 1440) % 1440;
+    return minutes / 60;
+  }
+}

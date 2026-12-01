@@ -81,3 +81,60 @@ class SleepCalculator {
     return Math.round(debt * 10) / 10;
   }
 }
+
+// Ключі та значення за замовчуванням для localStorage.
+const RECORDS_KEY = 'sleeplog.records';
+const NORM_KEY = 'sleeplog.norm';
+const DEFAULT_NORM = 8;
+
+// Клас Storage: збереження даних у localStorage браузера (вимога SLN_02).
+class Storage {
+  // Повертає масив записів SleepRecord. Якщо даних немає, повертає [].
+  static loadRecords() {
+    try {
+      const raw = localStorage.getItem(RECORDS_KEY);
+      if (!raw) return [];
+      return JSON.parse(raw).map(
+        (r) => new SleepRecord(r.id, r.date, r.bedtime, r.wakeTime, r.mood)
+      );
+    } catch (error) {
+      return [];
+    }
+  }
+
+  // Записує весь масив записів у сховище.
+  static saveAll(records) {
+    localStorage.setItem(RECORDS_KEY, JSON.stringify(records));
+  }
+
+  // Додає запис або оновлює наявний із тим самим id.
+  static saveRecord(record) {
+    const records = Storage.loadRecords();
+    const index = records.findIndex((r) => r.id === record.id);
+    if (index >= 0) {
+      records[index] = record;
+    } else {
+      records.push(record);
+    }
+    Storage.saveAll(records);
+  }
+
+  // Видаляє запис за id.
+  static removeRecord(id) {
+    Storage.saveAll(Storage.loadRecords().filter((r) => r.id !== id));
+  }
+
+  // Повертає норму сну (4-12 годин) або 8 годин за замовчуванням.
+  static loadNorm() {
+    const value = Number(localStorage.getItem(NORM_KEY));
+    return value >= 4 && value <= 12 ? value : DEFAULT_NORM;
+  }
+
+  // Зберігає норму сну. Повертає true, якщо значення коректне (4-12).
+  static saveNorm(norm) {
+    const value = Number(norm);
+    if (!Number.isFinite(value) || value < 4 || value > 12) return false;
+    localStorage.setItem(NORM_KEY, String(value));
+    return true;
+  }
+}

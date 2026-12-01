@@ -138,3 +138,22 @@ class Storage {
     return true;
   }
 }
+
+// Налаштування норми сну (вимога SLF_01).
+function initSettings() {
+  const input = document.getElementById('norm-input');
+  const button = document.getElementById('save-norm');
+  const message = document.getElementById('norm-message');
+
+  input.value = Storage.loadNorm();
+
+  button.addEventListener('click', () => {
+    if (Storage.saveNorm(input.value)) {
+      message.textContent = 'Норму збережено: ' + Storage.loadNorm() + ' год.';
+    } else {
+      message.textContent = 'Норма має бути числом від 4 до 12 годин.';
+    }
+  });
+}
+
+initSettings();

@@ -49,7 +49,6 @@ class SleepRecord {
   }
 }
 
-
 // Клас SleepCalculator: розрахунки показників сну (вимоги SLF_03, SLF_04).
 class SleepCalculator {
   // Тривалість сну в годинах з урахуванням переходу через північ.
@@ -60,5 +59,25 @@ class SleepCalculator {
     if (bed === null || wake === null) return null;
     const minutes = (wake - bed + 1440) % 1440;
     return minutes / 60;
+  }
+
+  // Сонний борг за останні 7 днів у годинах: сума (норма - тривалість).
+  // Додатне значення означає борг, від'ємне означає запас сну.
+  static sleepDebt(records, norm) {
+    if (records.length === 0) return 0;
+
+    const toDay = (record) => new Date(record.date + 'T00:00:00').getTime();
+    const dayMs = 24 * 60 * 60 * 1000;
+    const latest = Math.max(...records.map(toDay));
+
+    let debt = 0;
+    for (const record of records) {
+      const daysAgo = Math.round((latest - toDay(record)) / dayMs);
+      if (daysAgo > 6) continue; // враховуємо лише 7 днів до останнього запису
+      const hours = SleepCalculator.duration(record);
+      if (hours === null) continue;
+      debt += norm - hours;
+    }
+    return Math.round(debt * 10) / 10;
   }
 }

@@ -157,3 +157,48 @@ function initSettings() {
 }
 
 initSettings();
+
+// Форма додавання запису про сон (вимога SLF_02).
+
+// Перетворює години (число) у текст «Х год Y хв».
+function formatDuration(hours) {
+  const total = Math.round(hours * 60);
+  return Math.floor(total / 60) + ' год ' + (total % 60) + ' хв';
+}
+
+// Сьогоднішня дата у форматі РРРР-ММ-ДД за місцевим часом.
+function todayString() {
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+}
+
+function initAddForm() {
+  const form = document.getElementById('record-form');
+  const message = document.getElementById('record-message');
+  document.getElementById('record-date').value = todayString();
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+
+    const record = new SleepRecord(
+      String(Date.now()),
+      document.getElementById('record-date').value,
+      document.getElementById('record-bedtime').value,
+      document.getElementById('record-wake').value,
+      Number(document.getElementById('record-mood').value)
+    );
+
+    const error = record.getError();
+    if (error) {
+      message.textContent = error;
+      return;
+    }
+
+    Storage.saveRecord(record);
+    message.textContent = 'Запис збережено. Тривалість сну: ' +
+      formatDuration(SleepCalculator.duration(record)) + '.';
+  });
+}
+
+initAddForm();

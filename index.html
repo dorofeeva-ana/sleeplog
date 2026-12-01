@@ -20,7 +20,31 @@
       <button type="button" id="save-norm">Зберегти</button>
       <p id="norm-message" role="status"></p>
     </section>
-    <section id="add-record"><h2>Додати запис</h2></section>
+        <section id="add-record">
+      <h2>Додати запис</h2>
+      <form id="record-form">
+        <label for="record-date">Дата:</label>
+        <input type="date" id="record-date" required>
+
+        <label for="record-bedtime">Час відбою:</label>
+        <input type="time" id="record-bedtime" required>
+
+        <label for="record-wake">Час підйому:</label>
+        <input type="time" id="record-wake" required>
+
+        <label for="record-mood">Самопочуття (1 — погане, 5 — відмінне):</label>
+        <select id="record-mood">
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3" selected>3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+        </select>
+
+        <button type="submit">Додати запис</button>
+      </form>
+      <p id="record-message" role="status"></p>
+    </section>
     <section id="stats"><h2>Показники</h2></section>
     <section id="records"><h2>Записи</h2></section>
   </main>

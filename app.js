@@ -202,3 +202,96 @@ function initAddForm() {
 }
 
 initAddForm();
+
+// Показники, список записів і видалення (вимоги SLF_04, SLF_05).
+
+// Перетворює дату РРРР-ММ-ДД у формат ДД.ММ.РРРР.
+function formatDate(date) {
+  const parts = date.split('-');
+  return parts[2] + '.' + parts[1] + '.' + parts[0];
+}
+
+// Повертає записи, відсортовані від найновішого до найстарішого.
+function sortedRecords() {
+  return Storage.loadRecords().sort((a, b) => {
+    if (a.date !== b.date) return b.date.localeCompare(a.date);
+    return b.id.localeCompare(a.id);
+  });
+}
+
+// Показники: норма, остання ніч і сонний борг за 7 днів.
+function renderStats() {
+  const box = document.getElementById('stats-content');
+  box.textContent = '';
+  const records = sortedRecords();
+
+  if (records.length === 0) {
+    box.textContent = 'Поки немає записів. Додайте перший запис про сон.';
+    return;
+  }
+
+  const norm = Storage.loadNorm();
+  const debt = SleepCalculator.sleepDebt(records, norm);
+  const last = records[0];
+
+  const lines = [];
+  lines.push('Норма сну: ' + norm + ' год.');
+  lines.push('Остання ніч (' + formatDate(last.date) + '): ' +
+    formatDuration(SleepCalculator.duration(last)) + '.');
+  if (debt > 0) {
+    lines.push('Сонний борг за останні 7 днів: ' + String(debt).replace('.', ',') + ' год.');
+  } else if (debt < 0) {
+    lines.push('Запас сну за останні 7 днів: ' + String(-debt).replace('.', ',') + ' год.');
+  } else {
+    lines.push('Сонного боргу за останні 7 днів немає.');
+  }
+
+  for (const text of lines) {
+    const p = document.createElement('p');
+    p.textContent = text;
+    box.appendChild(p);
+  }
+}
+
+// Список записів із кнопкою видалення.
+function renderRecords() {
+  const list = document.getElementById('records-list');
+  list.textContent = '';
+  const records = sortedRecords();
+
+  if (records.length === 0) {
+    const empty = document.createElement('li');
+    empty.textContent = 'Записів немає.';
+    list.appendChild(empty);
+    return;
+  }
+
+  for (const record of records) {
+    const item = document.createElement('li');
+    item.textContent = formatDate(record.date) + ': ' + record.bedtime + ' – ' +
+      record.wakeTime + ' (' + formatDuration(SleepCalculator.duration(record)) +
+      '), самопочуття ' + record.mood + '. ';
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Видалити';
+    button.addEventListener('click', () => {
+      if (!confirm('Видалити запис за ' + formatDate(record.date) + '?')) return;
+      Storage.removeRecord(record.id);
+      renderAll();
+    });
+
+    item.appendChild(button);
+    list.appendChild(item);
+  }
+}
+
+function renderAll() {
+  renderStats();
+  renderRecords();
+}
+
+// Оновлюємо показники після додавання запису та після зміни норми.
+document.getElementById('record-form').addEventListener('submit', renderAll);
+document.getElementById('save-norm').addEventListener('click', renderAll);
+renderAll();

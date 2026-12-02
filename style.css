@@ -30,3 +30,12 @@ button { margin-top: 12px; cursor: pointer; }
 #records-list { list-style: none; padding: 0; }
 #records-list li { border-bottom: 1px solid #ddd; padding: 8px 0; }
 #records-list button { margin-left: 8px; margin-top: 0; }
+
+/* Адаптація під смартфони */
+input, select { width: 100%; box-sizing: border-box; }
+button { min-height: 44px; }
+
+@media (max-width: 480px) {
+  body { padding: 10px; }
+  #records-list button { display: block; margin: 8px 0 0 0; width: 100%; }
+}

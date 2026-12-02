@@ -295,3 +295,8 @@ function renderAll() {
 document.getElementById('record-form').addEventListener('submit', renderAll);
 document.getElementById('save-norm').addEventListener('click', renderAll);
 renderAll();
+
+// Автономна робота: реєструємо service worker (працює на https та localhost).
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}

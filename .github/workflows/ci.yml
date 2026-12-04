@@ -1,0 +1,40 @@
+name: CI/CD SleepLog
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Отримати код репозиторію
+        uses: actions/checkout@v7
+
+      - name: Інформація про автора
+        run: |
+          echo "Виконала: Дорофеєва Анастасія, група КВ-41"
+          echo "Push виконав користувач: $GITHUB_ACTOR"
+          git log -1 --date=iso --pretty="Автор коміту: %an%nКоміт: %h%nОпис: %s%nДата: %ad"
+
+      - name: Зібрати застосунок
+        run: |
+          node --check app.js
+          node --check sw.js
+          mkdir dist
+          cp index.html style.css app.js sw.js manifest.webmanifest icon.svg dist/
+          cd dist
+          zip -r "../sleeplog-v1.0.$GITHUB_RUN_NUMBER.zip" .
+
+      - name: Опублікувати реліз
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="v1.0.$GITHUB_RUN_NUMBER"
+          gh release create "$VERSION" "sleeplog-$VERSION.zip" \
+            --target "$GITHUB_SHA" \
+            --title "SleepLog $VERSION" \
+            --notes "Автоматичний реліз із коміту $GITHUB_SHA"
